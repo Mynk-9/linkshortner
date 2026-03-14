@@ -1,0 +1,65 @@
+{
+	"info": {
+		"_postman_id": "linkshortner-api",
+		"name": "Link Shortener API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8080" },
+		{ "key": "token", "value": "" }
+	],
+	"item": [
+		{
+			"name": "Redirect (GET short URL)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "{{baseUrl}}/abcd",
+				"description": "GET /<shortURL> — returns 302 redirect."
+			}
+		},
+		{
+			"name": "Create link (random short)",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer {{token}}" },
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"long_url\": \"https://example.com\"\n}"
+				},
+				"url": "{{baseUrl}}/new",
+				"description": "PUT /new — creates a new short link with random base62 short URL. Auth required."
+			}
+		},
+		{
+			"name": "Create link (custom short)",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer {{token}}" },
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"long_url\": \"https://example.com\",\n  \"short\": \"mycustom\"\n}"
+				},
+				"url": "{{baseUrl}}/new",
+				"description": "PUT /new with custom short (>= 5 chars). Reserved words like about, exit, admin are rejected."
+			}
+		},
+		{
+			"name": "Kill switch toggle",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer {{token}}" }
+				],
+				"url": "{{baseUrl}}/kill",
+				"description": "PUT /kill — toggles kill switch (all APIs except /kill disabled when on). Auth required."
+			}
+		}
+	]
+}

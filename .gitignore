@@ -1,0 +1,39 @@
+# Binaries
+/server
+/cmd/server/server
+/cmd/gen-token/gen-token
+*.exe
+
+# Data and runtime
+/data/
+*.db
+*.jsonl
+*.rotated
+
+# Config (keep sample)
+.env
+static.yml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Go
+vendor/
+*.test
+coverage.out
+coverage.html
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+
+# Mocks (generated)
+# Keep mocks in repo so 'go build' works without make
+# internal/store/mock_store/mock_store.go
+# internal/cache/mock_cache/mock_cache.go

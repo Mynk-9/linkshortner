@@ -1,0 +1,30 @@
+# Link Shortener (Go)
+
+## Stack
+- Go 1.21+, SQLite (modernc.org/sqlite), in-memory LFU cache, optional S3 backup
+- Config: singleton with sub-structs and `envPrefix` ([caarlos0/env](https://github.com/caarlos0/env)); load with `config.Load()`, any component uses `config.Get()` (no injection of config into components)
+- Use dependency injection: store and cache are interfaces with adapters (sqlite, lfu)
+- Mocks: gomock only (mock_store, mock_cache). Tests use `config.SetForTest(cfg)` and `defer restore()` to mock config. Generate with `make mocks`.
+- Rate limiting: global only (no per-IP) to avoid OOM under DDoS.
+
+## Conventions
+- Prefer small packages: `internal/store`, `internal/cache`, each with an interface and adapter subpackages
+- Config via environment variables (see internal/config); no config files
+- Handlers in `internal/handler`, middleware in `internal/middleware`, cron in `internal/cron`
+- Keep comments minimal; avoid explaining obvious code
+
+## Adding new adapters
+- Store: implement `store.Store` (Get, Set, Exists, Close) and inject in cmd/server/main.go
+- Cache: implement `cache.Cache` (Get, Set, Delete) and inject
+
+## Testing
+- Unit tests next to code or in `*_test.go`; use table-driven tests where appropriate
+- Mock interfaces for handler/service tests
+
+## APIs
+- GET `/<shortURL>`: redirect
+- PUT `/new`: create link (auth); body `{"long_url":"...", "short":"..."}` (short optional, length >= MIN_CUSTOM_SHORT_LENGTH)
+- PUT `/kill`: toggle kill switch (auth)
+
+## Auth
+- JWT in `Authorization: Bearer <jwt>`. Server verifies with `AUTH_TOKEN` as HMAC secret. Generate JWT with `go run ./cmd/gen-token` (set `AUTH_TOKEN` to the same secret).
